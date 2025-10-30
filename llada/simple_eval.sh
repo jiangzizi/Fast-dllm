@@ -1,0 +1,19 @@
+# Set the environment variables first before running the command.
+export HF_ALLOW_CODE_EVAL=1
+export HF_DATASETS_TRUST_REMOTE_CODE=true
+
+task=gsm8k
+length=256
+block_length=32
+num_fewshot=0
+steps=$((length / block_length))
+factor=1.0
+model_path='/data/public_checkpoints/LLaDA-8B-Instruct'
+batch_size=8
+# You can change the model path to LLaDA-1.5 by setting model_path='GSAI-ML/LLaDA-1.5'
+
+# dual cache+parallel factor
+accelerate launch eval_llada_gsm8k.py --tasks ${task} --num_fewshot ${num_fewshot} \
+--confirm_run_unsafe_code --model llada_dist \
+--model_args model_path=${model_path},gen_length=${length},steps=${steps},block_length=${block_length},use_cache=True,dual_cache=True,factor=${factor},show_speed=True,save_dir=../results/llada_gsm8k_dual_cache_parallel_factor \
+--batch_size ${batch_size}
